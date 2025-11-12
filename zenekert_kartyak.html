@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zen(e)kert – Feladatkártyák</title>
+<style>
+  :root{
+    --bg-sky: #e8f6ff;
+    --bg-sky2:#f6fff3;
+    --leaf:#3c8d4f;
+    --grass:#7ecf83;
+    --soil:#5c3d2e;
+    --flower:#ff9ccf;
+    --petal:#ffe6f2;
+    --accent:#2c6e49;
+    --card:#ffffffee;
+    --shadow: 0 10px 30px rgba(0,0,0,.12);
+  }
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "DejaVu Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    color:#1b2b1f;
+    background:
+      radial-gradient(1200px 500px at 50% -20%, var(--bg-sky) 0%, var(--bg-sky2) 70%, #fefefe 100%);
+    overflow-x:hidden;
+  }
+  /* Garden scene */
+  .scene{
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+  }
+  .hill{
+    position:absolute; left:-10%; right:-10%; bottom:-22%;
+    height:55%; border-radius:50%;
+    background: radial-gradient(140% 120% at 50% 100%, var(--grass) 0%, #a7e6a6 45%, #c9f2c4 70%, transparent 71%);
+    filter: blur(1px);
+  }
+  .bush, .flower, .butterfly{
+    position:absolute;
+  }
+  .bush{
+    width: 240px; height:140px; border-radius:50%;
+    background: radial-gradient( circle at 40% 40%, #8bd19b 0%, #6fbe7f 40%, var(--leaf) 100%);
+    box-shadow: var(--shadow);
+    opacity:.9;
+  }
+  .b1{left:4%; bottom:12%; transform:rotate(-3deg);}
+  .b2{left:18%; bottom:10%; transform:rotate(2deg) scale(1.1);}
+  .b3{right:12%; bottom:9%; transform:rotate(-1deg) scale(1.05);}
+  .b4{right:2%; bottom:14%; transform:scale(.95);}
+  .flower{
+    width: 18px; height:18px; background: var(--flower);
+    border-radius:50%; box-shadow:0 0 0 6px var(--petal), 0 0 0 10px #fff7;
+  }
+  .f1{left:22%; bottom:16%;}
+  .f2{left:25%; bottom:15%;}
+  .f3{right:20%; bottom:16%;}
+  .f4{right:24%; bottom:15%;}
+  .stem{
+    position:absolute; width:3px; background:var(--leaf);
+  }
+  .butterfly{
+    width:26px; height:20px;
+    background: radial-gradient(circle at 30% 50%, #ffd9fb, #ff9ccf 60%);
+    border-radius:60% 40% 60% 40%/60% 40% 60% 40%;
+    animation: flutter 8s infinite ease-in-out;
+    opacity:.9;
+  }
+  .bf1{left:12%; top:22%; animation-delay: -1s;}
+  .bf2{right:16%; top:18%; animation-delay: -3s;}
+  .bf3{left:42%; top:26%; animation-delay: -5s;}
+  @keyframes flutter{
+    0%{ transform: translate(0,0) rotate(0deg) scale(1); }
+    25%{ transform: translate(40px,-20px) rotate(10deg) scale(1.05); }
+    50%{ transform: translate(0px,-40px) rotate(-6deg) scale(1.02); }
+    75%{ transform: translate(-30px,-10px) rotate(12deg) scale(1.07); }
+    100%{ transform: translate(0,0) rotate(0deg) scale(1); }
+  }
+
+  /* App layout */
+  .wrap{
+    max-width: 980px; margin: 0 auto; padding: 24px 16px 80px;
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding: 12px 14px; border-radius: 20px;
+    background: linear-gradient( to right, #ffffffcc, #ffffffaa);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(6px);
+  }
+  h1{font-size: clamp(22px, 4vw, 34px); margin:0; letter-spacing:.3px;}
+  .tag{
+    font-size: 12px; padding:6px 10px; border-radius:999px;
+    background:#e7f6ea; color:#20563a; border:1px solid #cdebd3;
+  }
+  main{
+    margin-top: 22px;
+    display:grid; gap:18px;
+    grid-template-columns: 1fr;
+  }
+  .card{
+    background: var(--card);
+    border: 1px solid #e8f0e8;
+    border-radius: 18px; padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .hero{
+    display:grid; place-items:center; text-align:center; padding: 36px 16px;
+    background: linear-gradient(180deg,#ffffffee, #ffffffb5 70%, #ffffff55);
+    border-radius: 18px;
+  }
+  .hero h2{ margin: 0 0 10px; font-size: clamp(18px, 3.5vw, 28px);}
+  .hero p{ margin: 0; color:#385b41; }
+  .controls{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px;
+  }
+  button{
+    appearance:none; border:0; cursor:pointer;
+    padding: 12px 16px; border-radius: 14px; font-weight:600;
+    background:#e6f5ea; color:#1f4c35; border:1px solid #cce7d5; box-shadow: var(--shadow);
+    transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+  }
+  button:hover{ transform: translateY(-1px); }
+  button:active{ transform: translateY(0); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .btn-primary{
+    background: linear-gradient(180deg, #bff2c9, #9de0aa);
+    border-color:#6ac184; color:#113824;
+  }
+  .btn-ghost{
+    background: #ffffffc0; border-color:#e7efe7; color:#2c6e49;
+  }
+  .btn-danger{
+    background: #ffecec; color:#7a1f1f; border-color:#ffd4d4;
+  }
+  .stack{
+    display:grid; gap:14px;
+  }
+  .kartyalap{
+    position:relative; overflow:hidden;
+    border: 2px dashed #cfe6d2; padding: 24px; border-radius: 16px;
+    background: linear-gradient(120deg, #ffffff, #f7fff7);
+  }
+  .kartyalap h3{ margin:0 0 8px; font-size: clamp(18px, 3vw, 24px); }
+  .kartyalap p{ margin:6px 0 0; color:#32563d; line-height:1.45; }
+  .meta{
+    display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; color:#2c6e49; font-size:12px;
+  }
+  .hidden{ display:none !important; }
+
+  /* Modal */
+  .modal{
+    position:fixed; inset:0; display:none;
+    align-items:center; justify-content:center;
+    background: rgba(0,0,0,.25);
+    z-index: 50;
+  }
+  .modal.show{ display:flex; }
+  .modal .content{
+    width:min(560px, 92vw);
+    background: #ffffff;
+    border-radius: 18px; padding: 24px;
+    box-shadow: var(--shadow);
+    text-align:center;
+  }
+  .content h3{ margin: 0 0 8px; font-size: 22px;}
+  .content p{ margin: 0; color:#31543c;}
+  .content .ok{ margin-top:16px; }
+
+  footer{
+    margin-top: 18px; text-align:center; color:#40604b; font-size: 12px;
+  }
+  .count{
+    font-weight:600; color:#1e5236; background:#effaf1; border:1px solid #d9f0de; padding:4px 8px; border-radius:10px;
+  }
+
+  /* Responsive tweaks */
+  @media (min-width: 720px){
+    main{ grid-template-columns: 1fr 1fr; }
+    .hero{ grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="hill"></div>
+  <div class="bush b1"></div>
+  <div class="bush b2"></div>
+  <div class="bush b3"></div>
+  <div class="bush b4"></div>
+  <div class="flower f1"></div>
+  <div class="flower f2"></div>
+  <div class="flower f3"></div>
+  <div class="flower f4"></div>
+  <div class="butterfly bf1"></div>
+  <div class="butterfly bf2"></div>
+  <div class="butterfly bf3"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>Zen(e)kert – Feladatkártyák</h1>
+    <div>
+      <span class="tag">Gyönyörű kert hangulat 🌿</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card hero" id="start-view">
+      <div>
+        <h2>Válogass a kert  kártyái közül!</h2>
+        <p>Nyomd meg a <strong>Sorsolok</strong> gombot egy véletlen kártyához. Ha nem tetszik, <em>Skippelheted</em>. Ha elmondtad a választ, nyomd meg: <strong>Készen vagyok</strong>.</p>
+        <div class="controls">
+          <button class="btn-primary" id="btn-start">🎲 Sorsolok</button>
+          <button class="btn-ghost" id="btn-info">ℹ️ Használat</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="card-view">
+      <div class="stack">
+        <div class="meta">
+          <span class="count" id="count"></span>
+          <span class="tag" id="categoryTag"></span>
+        </div>
+        <div class="kartyalap">
+          <h3 id="taskTitle">Feladat címe</h3>
+          <p id="taskHint" class="hint"></p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" id="btn-new">🎲 Új sorsolás</button>
+          <button class="btn-danger" id="btn-skip">⏭️ Skippelés</button>
+          <button class="btn-primary" id="btn-done">✅ Készen vagyok</button>
+          <button class="btn-ghost" id="btn-back">⬅ Vissza</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="howto-view">
+      <h3>Hogyan működik?</h3>
+      <ul>
+        <li><strong>Sorsolok:</strong> véletlenszerű kártyát kapsz a kertből.</li>
+        <li><strong>Skippelés:</strong> új véletlen kártya, ha a mostani nem passzol.</li>
+        <li><strong>Készen vagyok:</strong> ha szóban válaszoltál, kapsz egy motiváló üzenetet 🌸, majd visszajutsz a nyitó oldalra.</li>
+      </ul>
+      <div class="controls">
+        <button class="btn-ghost" id="btn-close-howto">Rendben</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <small>Zen(e)kert – gyerekbarát feladatkártyák • Kert stílus • Készült szeretettel 🌱</small>
+  </footer>
+</div>
+
+<!-- Motivációs modal -->
+<div class="modal" id="mot-modal" role="dialog" aria-modal="true" aria-labelledby="mot-title">
+  <div class="content">
+    <h3 id="mot-title">Szép munka! 🌼</h3>
+    <p id="mot-text">Haladsz, mint a tavasz a kertben – csak így tovább!</p>
+    <div class="ok">
+      <button class="btn-primary" id="btn-ok">Vissza a nyitó oldalra</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Tasks (90 db, a feltöltött 2/2 dokumentum alapján) ---
+// Minden elem: { title, hint, category }
+const TASKS = [
+  // 🤝 EMPÁTIA & KAPCSOLÓDÁS — 30
+  {title:"Hallgasd 30 mp‑ig a társad történetét!", hint:"Válasz: 🗣️ ismételd meg 1 mondatban a lényegét.", category:"Empátia & Kapcsolódás"},
+  {title:"Válasszunk közös csendjelet!", hint:"Válasz: 👉 jel mutatása; 🗣️ mikor használjuk.", category:"Empátia & Kapcsolódás"},
+  {title:"Én‑üzenet: amikor… így érzem… azt kérem…", hint:"Válasz: 🗣️ 1 mondat; 👉 piktogram.", category:"Empátia & Kapcsolódás"},
+  {title:"Mondj 1 konkrét dicséretet!", hint:"Válasz: 🗣️ cselekvésre; 👉 mosoly ikon.", category:"Empátia & Kapcsolódás"},
+  {title:"Segítő kérdés a társadnak.", hint:"Válasz: 🗣️ „Mire van most szükséged?”", category:"Empátia & Kapcsolódás"},
+  {title:"Kedves nemet: mondd így!", hint:"Válasz: 🗣️ „Most nem szeretném, de… (alternatíva).”", category:"Empátia & Kapcsolódás"},
+  {title:"Beszélő tárgy: akinél a tárgy, az beszél.", hint:"Válasz: 🗣️ 30 mp; 👉 átadás.", category:"Empátia & Kapcsolódás"},
+  {title:"Megfigyelés vs. értelmezés – javítsd ki!", hint:"Válasz: 🗣️ 1 megfigyelő mondat.", category:"Empátia & Kapcsolódás"},
+  {title:"Közös cél ma 1 mondatban.", hint:"Válasz: 🗣️ mondat; 👉 kézfeltartás elfogadáshoz.", category:"Empátia & Kapcsolódás"},
+  {title:"Köszönetkör: kinek, miért?", hint:"Válasz: 🗣️ 1 rövid köszönet.", category:"Empátia & Kapcsolódás"},
+  {title:"Arc‑érzelem felismerése (kártyáról).", hint:"Válasz: 👉 ikon; 🗣️ 1 szó.", category:"Empátia & Kapcsolódás"},
+  {title:"Szerepcsere: mondd el a társad szemszögéből!", hint:"Válasz: 🗣️ 1 mondat.", category:"Empátia & Kapcsolódás"},
+  {title:"Határ‑jel: mutasd, ha szünet kell!", hint:"Válasz: 👉 jel; 🗣️ rövid szó.", category:"Empátia & Kapcsolódás"},
+  {title:"Konfliktus‑híd: mi a közös bennetek?", hint:"Válasz: 🗣️ 1 közös dolog.", category:"Empátia & Kapcsolódás"},
+  {title:"Érzelem‑kerék: válassz pontos érzést!", hint:"Válasz: 👉 ikon; 🗣️ 1 szó.", category:"Empátia & Kapcsolódás"},
+  {title:"Tisztázó kérdés: jól értem, hogy…?", hint:"Válasz: 🗣️ 1 kérdés.", category:"Empátia & Kapcsolódás"},
+  {title:"Időkeretes beszélgetés (30 mp/fő).", hint:"Válasz: 🗣️ saját rész; 👉 idő jelzése.", category:"Empátia & Kapcsolódás"},
+  {title:"Empátia‑mondat: „El tudom képzelni, hogy…”", hint:"Válasz: 🗣️ 1 befejezés.", category:"Empátia & Kapcsolódás"},
+  {title:"Közös szabály 3 pontban.", hint:"Válasz: 🗣️ javaslat; 👉 szavazás kézzel.", category:"Empátia & Kapcsolódás"},
+  {title:"Bátorító gesztus (nem szavakkal).", hint:"Válasz: 👉 bólintás/mosoly.", category:"Empátia & Kapcsolódás"},
+  {title:"Angol bók: Say one kind thing.", hint:"Válasz: 🗣️ 1 rövid mondat.", category:"Empátia & Kapcsolódás"},
+  {title:"Néptánc‑figyelem: lépjünk együtt 8 ütemet!", hint:"Válasz: 🧘 lassú kör; 🎵 ritmus.", category:"Empátia & Kapcsolódás"},
+  {title:"Idézet az „Én Hazám” falról – mit jelent neked?", hint:"Válasz: 🗣️ 1 mondat.", category:"Empátia & Kapcsolódás"},
+  {title:"„Köszönöm a figyelmed!” – mondd ki a végén.", hint:"Válasz: 🗣️ rövid zárás.", category:"Empátia & Kapcsolódás"},
+  {title:"Közös humor: egy kedves, nem bántó poén.", hint:"Válasz: 🗣️ 1 mondat; 👉 mosoly.", category:"Empátia & Kapcsolódás"},
+  {title:"Visszakérdezés gyakorlása.", hint:"Válasz: 🗣️ „Arra gondoltál, hogy…?”", category:"Empátia & Kapcsolódás"},
+  {title:"Csapat‑szerepek kiosztása (idő/csend/anyag).", hint:"Válasz: 👉 ki melyik; 🗣️ feladat.", category:"Empátia & Kapcsolódás"},
+  {title:"Egy szóval a mai közös hangulat.", hint:"Válasz: 🗣️ 1 szó; 👉 piktogram.", category:"Empátia & Kapcsolódás"},
+  {title:"Mit tanultál ma egy társadról?", hint:"Válasz: 🗣️ 1 mondat.", category:"Empátia & Kapcsolódás"},
+  {title:"Holnap hogyan figyelsz jobban egymásra?", hint:"Válasz: 🗣️ 1 ötlet.", category:"Empátia & Kapcsolódás"},
+
+  // 💡 HÁLA & ÖNREFLEXIÓ — 30
+  {title:"Nevezz meg 3 apró dolgot, amiért hálás vagy!", hint:"Válasz: 🗣️ 3 szó; ✍️ kis ikonok.", category:"Hála & Önreflexió"},
+  {title:"Mi ment ma 1%‑kal jobban?", hint:"Válasz: 🗣️ 1 példa.", category:"Hála & Önreflexió"},
+  {title:"„Még nem megy, de haladok” – mire igaz?", hint:"Válasz: 🗣️ 1 mondat.", category:"Hála & Önreflexió"},
+  {title:"Mi volt a nap legnyugisabb perce?", hint:"Válasz: 🗣️ 1 jelenet; ✍️ kis rajz.", category:"Hála & Önreflexió"},
+  {title:"Kinek mondasz ma köszönetet?", hint:"Válasz: 🗣️ név + ok.", category:"Hála & Önreflexió"},
+  {title:"Mit köszönsz meg a testednek?", hint:"Válasz: 🗣️ testrész + mozdulat 🧘.", category:"Hála & Önreflexió"},
+  {title:"Mini‑cél holnapra (10 perc).", hint:"Válasz: 🗣️ cél; ✍️ cetli.", category:"Hála & Önreflexió"},
+  {title:"Sorolj fel 3 befejezett feladatot!", hint:"Válasz: 🗣️ három szó.", category:"Hála & Önreflexió"},
+  {title:"Segítő mondat magadnak.", hint:"Válasz: 🗣️ 1 rövid mondat; ✍️ kártyára.", category:"Hála & Önreflexió"},
+  {title:"A nap tanulsága 1 mondatban.", hint:"Válasz: 🗣️ 1 mondat.", category:"Hála & Önreflexió"},
+  {title:"Kulturális hála: egy magyar mű/alkotó.", hint:"Válasz: 🗣️ ki + miért.", category:"Hála & Önreflexió"},
+  {title:"Mit tanít számodra a csodaszarvas történet?", hint:"Válasz: 🗣️ 1 gondolat.", category:"Hála & Önreflexió"},
+  {title:"Idézet‑híd: válassz, és mondd el, mit jelent!", hint:"Válasz: 🗣️ 1 mondat.", category:"Hála & Önreflexió"},
+  {title:"Ki ad bátorságot a magyar történelemből?", hint:"Válasz: 🗣️ név + 1 ok.", category:"Hála & Önreflexió"},
+  {title:"Mini‑reflect angolul: Today I learned…", hint:"Válasz: 🗣️ 1 rövid mondat.", category:"Hála & Önreflexió"},
+  {title:"Rövid hála‑üzenet 3 sorban.", hint:"Válasz: ✍️ kis levél.", category:"Hála & Önreflexió"},
+  {title:"Mit engedsz el ma?", hint:"Válasz: 🗣️ 1 dolog; 👉 ikon elengedése.", category:"Hála & Önreflexió"},
+  {title:"Mit tartasz meg holnapra?", hint:"Válasz: 🗣️ 1 jó szokás.", category:"Hála & Önreflexió"},
+  {title:"Melyik dal segített ma?", hint:"Válasz: 🎵 cím; 🗣️ miért.", category:"Hála & Önreflexió"},
+  {title:"Rajzolj 60 mp alatt egy „hála‑képet”!", hint:"Válasz: ✍️; 👉 felmutatás.", category:"Hála & Önreflexió"},
+  {title:"Írj 5 pozitív szót a mai napról!", hint:"Válasz: ✍️ szófelhő.", category:"Hála & Önreflexió"},
+  {title:"Miért jó a tankert?", hint:"Válasz: 🗣️ 1 mondat.", category:"Hála & Önreflexió"},
+  {title:"Tanár‑hála: egy dolog, amiért köszönöm.", hint:"Válasz: 🗣️ 1 mondat.", category:"Hála & Önreflexió"},
+  {title:"Osztály‑hála: mi ment ma jól együtt?", hint:"Válasz: 🗣️ 1 példa.", category:"Hála & Önreflexió"},
+  {title:"Mikor voltál bátor ma?", hint:"Válasz: 🗣️ 1 helyzet.", category:"Hála & Önreflexió"},
+  {title:"Mit tanultál egy hibából?", hint:"Válasz: 🗣️ 1 tanulság.", category:"Hála & Önreflexió"},
+  {title:"Melyik értéket őrzöd meg a magyar kultúrából?", hint:"Válasz: 🗣️ 1 érték.", category:"Hála & Önreflexió"},
+  {title:"Üzenet a holnapi önmagadnak.", hint:"Válasz: 🗣️ 1 mondat.", category:"Hála & Önreflexió"},
+  {title:"Angol hála: Thank you for…", hint:"Válasz: 🗣️ 1 rövid mondat.", category:"Hála & Önreflexió"},
+  {title:"Önmosoly 15 mp + 1 szó érzés.", hint:"Válasz: 🧘 mosoly; 🗣️ 1 szó.", category:"Hála & Önreflexió"},
+
+  // 🎶 ÉN HAZÁM – HÍD — 30
+  {title:"Tapsoljunk 8 ütem 4/4‑et!", hint:"Válasz: 🎵 taps; 🗣️ hogyan segít a fókuszban?", category:"Én Hazám – Híd"},
+  {title:"Mutass két Kodály‑kézjelet!", hint:"Válasz: 👉 kéz; 🗣️ hang neve.", category:"Én Hazám – Híd"},
+  {title:"Dúdolj egy népdal‑részletet 20 mp!", hint:"Válasz: 🎵 dúdolás; 🗣️ cím.", category:"Én Hazám – Híd"},
+  {title:"Semmelweis: mi a napi „kézmosásod”?", hint:"Válasz: 🗣️ 1 egészségszokás.", category:"Én Hazám – Híd"},
+  {title:"Nézz meg egy Munkácsy‑képet!", hint:"Válasz: 🗣️ 2 szó a hangulatról.", category:"Én Hazám – Híd"},
+  {title:"Ritmizálj egy Weöres‑sort!", hint:"Válasz: 🎵 taps; 🗣️ 1 szó érzés.", category:"Én Hazám – Híd"},
+  {title:"Néptánc‑alap: lassú kör 8 ütem.", hint:"Válasz: 🧘 lépés; 🎵 ritmus.", category:"Én Hazám – Híd"},
+  {title:"Válassz „kultúr‑nyugi” eszközt (vers/zene/kép)!", hint:"Válasz: 🗣️ miért ezt.", category:"Én Hazám – Híd"},
+  {title:"Ritmus kérdés–válasz két csapat között.", hint:"Válasz: 🎵 kopogás; 👉 csere.", category:"Én Hazám – Híd"},
+  {title:"Kultúr‑hála: egy magyar alkotó, akiért hálás vagy.", hint:"Válasz: 🗣️ név + ok.", category:"Én Hazám – Híd"},
+  {title:"Meséld el 3 mondatban a csodaszarvast!", hint:"Válasz: 🗣️ 3 mondat.", category:"Én Hazám – Híd"},
+  {title:"Varázsmondat alkotása magadnak.", hint:"Válasz: 🗣️ nyugtató mondat.", category:"Én Hazám – Híd"},
+  {title:"Hungarikum mini‑kvíz (3 kérdés).", hint:"Válasz: 🗣️ felelet; 👉 ikon.", category:"Én Hazám – Híd"},
+  {title:"Szimbólum‑vadászat az Én Hazám falon.", hint:"Válasz: 👉 mutasd; 🗣️ jelentés.", category:"Én Hazám – Híd"},
+  {title:"Érzelem–mű párosítás.", hint:"Válasz: 👉 ikon; 🗣️ 1 szó.", category:"Én Hazám – Híd"},
+  {title:"Angol: name a Hungarian composer.", hint:"Válasz: 🗣️ 1 név.", category:"Én Hazám – Híd"},
+  {title:"Táj–hangszer páros: melyik illik?", hint:"Válasz: 🗣️ hangszer; 🎵 2 ütem.", category:"Én Hazám – Híd"},
+  {title:"Kórus‑légzés 6×, együtt!", hint:"Válasz: 🧘 be‑ki; 🎵 jelre.", category:"Én Hazám – Híd"},
+  {title:"Idézet‑reflexió: hogyan motivál?", hint:"Válasz: 🗣️ 1 mondat.", category:"Én Hazám – Híd"},
+  {title:"Sport & lélek: Puskás példája – 1 tanulság.", hint:"Válasz: 🗣️ 1 mondat.", category:"Én Hazám – Híd"},
+  {title:"Három magyar szólás a kitartásról.", hint:"Válasz: 🗣️ szólások.", category:"Én Hazám – Híd"},
+  {title:"Vers‑szünet: 4 sor felolvasás, 10 mp csend.", hint:"Válasz: 🗣️ 1 szó érzés.", category:"Én Hazám – Híd"},
+  {title:"Adj címet egy magyar tájképhez!", hint:"Válasz: 🗣️ cím.", category:"Én Hazám – Híd"},
+  {title:"Melyik hangszert hallanád most?", hint:"Válasz: 🗣️ hangszer; 🎵 hangutánzás.", category:"Én Hazám – Híd"},
+  {title:"Ritmus + mozdulat egyszerre 8 ütem.", hint:"Válasz: 🎵 + 🧘 együtt.", category:"Én Hazám – Híd"},
+  {title:"Kulturális „elsősegély”: mihez fordulsz, ha feszült vagy?", hint:"Válasz: 🗣️ 1 eszköz.", category:"Én Hazám – Híd"},
+  {title:"Érték‑lánc: három dolog a magyar kultúrából, ami erősít.", hint:"Válasz: 🗣️ 3 szó.", category:"Én Hazám – Híd"},
+  {title:"Angol: one sentence about a Hungarian artist.", hint:"Válasz: 🗣️ 1 mondat.", category:"Én Hazám – Híd"},
+  {title:"Közös ének 30 mp – hangulat utána?", hint:"Válasz: 🎵; 🗣️ 1 szó.", category:"Én Hazám – Híd"},
+  {title:"Híd a holnaphoz: mit viszel tovább ebből a percből?", hint:"Válasz: 🗣️ 1 mondat.", category:"Én Hazám – Híd"}
+];
+
+const MOTS = [
+  "Szép munka! 🌼 Csak így tovább!",
+  "Bravó! 🌿 Minden kicsi lépés számít.",
+  "Nagyszerű! 🌸 Látod? Haladsz!",
+  "Ügyes voltál! 🌱 Nő a tudásod, mint a palánta.",
+  "Klassz! 🍀 Kitartó vagy és ez látszik."
+];
+
+// --- State & helpers ---
+const $ = (s)=>document.querySelector(s);
+const startView = $("#start-view");
+const cardView = $("#card-view");
+const howtoView = $("#howto-view");
+const countEl = $("#count");
+const categoryTag = $("#categoryTag");
+const taskTitle = $("#taskTitle");
+const taskHint = $("#taskHint");
+const modal = $("#mot-modal");
+const motTitle = $("#mot-title");
+const motText = $("#mot-text");
+
+let current = null;
+
+function pickRandom(){
+  const idx = Math.floor(Math.random() * TASKS.length);
+  return { ...TASKS[idx], idx };
+}
+
+function show(view){
+  [startView, cardView, howtoView].forEach(v=>v.classList.add("hidden"));
+  view.classList.remove("hidden");
+}
+
+function renderCard(task){
+  taskTitle.textContent = task.title;
+  taskHint.textContent = task.hint || "";
+  categoryTag.textContent = task.category || "";
+  countEl.textContent = `Kártyák: ${TASKS.length} db`;
+  show(cardView);
+}
+
+function nextCard(){
+  current = pickRandom();
+  renderCard(current);
+}
+
+function skipCard(){
+  nextCard();
+}
+
+function doneCard(){
+  const msg = MOTS[Math.floor(Math.random()*MOTS.length)];
+  motTitle.textContent = "Készen vagy! 🌷";
+  motText.textContent = msg;
+  modal.classList.add("show");
+  // vissza a főoldalra 2.2 mp múlva
+  setTimeout(()=>{
+    modal.classList.remove("show");
+    show(startView);
+  }, 2200);
+}
+
+// --- Event bindings ---
+$("#btn-start").addEventListener("click", nextCard);
+$("#btn-new").addEventListener("click", nextCard);
+$("#btn-skip").addEventListener("click", skipCard);
+$("#btn-done").addEventListener("click", doneCard);
+$("#btn-back").addEventListener("click", ()=>show(startView));
+
+$("#btn-info").addEventListener("click", ()=>show(howtoView));
+$("#btn-close-howto").addEventListener("click", ()=>show(startView));
+$("#btn-ok").addEventListener("click", ()=>{
+  modal.classList.remove("show");
+  show(startView);
+});
+
+// Accessibility: esc closes modal
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape" && modal.classList.contains("show")){
+    modal.classList.remove("show");
+    show(startView);
+  }
+});
+</script>
+</body>
+</html>
